@@ -75,8 +75,12 @@ in its component under [`src/components/`](src/components).
 
 ## Notes
 
-- SDK code snippets are API design previews. The REST endpoint and CLI are
-  available today.
+- Official SDKs are published for JavaScript and TypeScript
+  (https://www.npmjs.com/package/yily-sdk-js), Go
+  (https://pkg.go.dev/github.com/yannick2009/yily-sdk-go) and Python
+  (https://pypi.org/project/yily/); their snippets mirror the documented APIs.
+  Rust, Java and C# snippets are API design previews. The REST endpoint and CLI
+  are available today.
 - The hero recreates the real Yily Variables screen with demo data; the eye
   controls reveal values with the same 20-second countdown.
 - UI icons use Heroicons v2 outline, the same source as the Yily client. Brand

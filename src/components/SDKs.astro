@@ -6,7 +6,17 @@ import LangIcon from "./LangIcon.astro";
 const repo = "https://github.com/yannick2009/yily";
 const sdkRepo = (lang: string) => `https://github.com/yannick2009/yily-sdk-${lang}`;
 
-const goCode = `type AppConfig struct {
+const goCode = `package main
+
+import (
+	"context"
+	"log"
+	"os"
+
+	"github.com/yannick2009/yily-sdk-go"
+)
+
+type AppConfig struct {
 	DBHost string \`yily:"DB_HOST"\`
 	DBPort int    \`yily:"DB_PORT"\`
 }
@@ -14,7 +24,7 @@ const goCode = `type AppConfig struct {
 func main() {
 	client, err := yily.NewClient(yily.Config{
 		BaseURL:       "http://localhost:52015",
-		EnvironmentID: "your-environment-uuid",
+		EnvironmentID: "ENVxxxxxxxxxxxx",
 		Token:         os.Getenv("YILY_TOKEN"),
 	})
 	if err != nil {
@@ -65,6 +75,31 @@ const cfg = await client.load({
 const apiKey = await client.get("API_KEY");
 console.log("db:", cfg.dbHost, cfg.dbPort);`;
 
+const pythonCode = `from dataclasses import dataclass
+from datetime import timedelta
+from typing import Annotated
+
+import yily
+
+config = yily.Config(
+    base_url="https://yily.example.com",
+    environment_id="ENV0123456789ab",
+    token="yily_0123456789abcdef0123456789abcdef",
+)
+client = yily.Client(config)
+
+@dataclass(frozen=True)
+class AppConfig:
+    db_host: Annotated[str, yily.Var("DB_HOST")]
+    db_port: Annotated[int, yily.Var("DB_PORT")]
+    debug: Annotated[bool, yily.Var("DEBUG")]
+    request_timeout: Annotated[timedelta, yily.Var("REQUEST_TIMEOUT")]
+    previous_secret: Annotated[str, yily.Var("APP_SECRET", version=1)]
+
+cfg = client.load(AppConfig)
+api_key = client.get("API_KEY")
+print("db:", cfg.db_host, cfg.db_port)`;
+
 const needContributor = (lang: string, prefix: string) =>
   [
     `${prefix} Coming soon. This SDK is not implemented yet.`,
@@ -72,43 +107,63 @@ const needContributor = (lang: string, prefix: string) =>
     `${prefix} See CONTRIBUTING.md to get started.`,
   ].join("\n");
 
+const stateIcon = (stateClass: string) => (stateClass === "available" ? "check" : "clock");
+
+const soonNote = "Not released yet. Watch the repo to catch the first cut.";
+
 const sdks = [
   {
     id: "javascript",
     name: "JavaScript",
     file: "main.js",
     shikiLang: "javascript",
-    state: "API design preview",
-    stateClass: "preview",
-    blurb: "A typed loader for Node.js and modern runtimes. No build step required.",
+    state: "Available on npm",
+    stateClass: "available",
+    blurb: "ESM and CommonJS builds with bundled types. Works in Node.js 18+ and modern runtimes.",
+    note: "Published on npm as v0.1.0. Install with npm install yily-sdk-js.",
     code: jsCode,
-    link: "https://www.npmjs.com/package/yily-sdk-js?activeTab=readme",
-    linkLabel: "View the JavaScript SDK",
+    link: "https://www.npmjs.com/package/yily-sdk-js",
+    linkLabel: "View the JavaScript SDK on npm",
   },
   {
     id: "typescript",
     name: "TypeScript",
     file: "main.ts",
     shikiLang: "typescript",
-    state: "API design preview",
-    stateClass: "preview",
+    state: "Available on npm",
+    stateClass: "available",
     blurb: "The same client as JavaScript, with schema types inferred at compile time.",
+    note: "Published on npm as v0.1.0. Ships type declarations; Node.js 18+.",
     code: tsCode,
-    link: "https://www.npmjs.com/package/yily-sdk-js?activeTab=readme",
-    linkLabel: "View the TypeScript SDK",
+    link: "https://www.npmjs.com/package/yily-sdk-js",
+    linkLabel: "View the TypeScript SDK on npm",
   },
   {
     id: "go",
     name: "Go",
     file: "main.go",
     shikiLang: "go",
-    state: "API design preview",
-    stateClass: "preview",
-    blurb:
-      "First out of the gate. Struct tags map variable names, and one batched call fills the whole config.",
+    state: "Available on pkg.go.dev",
+    stateClass: "available",
+    blurb: "Struct tags map variable names, and one batched call fills the whole config.",
+    note: "Published as v1.0.0-beta.1 (Go 1.25+). Install with go get github.com/yannick2009/yily-sdk-go.",
     code: goCode,
     link: "https://pkg.go.dev/github.com/yannick2009/yily-sdk-go",
-    linkLabel: "View the Go SDK",
+    linkLabel: "View the Go SDK on pkg.go.dev",
+  },
+  {
+    id: "python",
+    name: "Python",
+    file: "main.py",
+    shikiLang: "python",
+    state: "Available on PyPI",
+    stateClass: "available",
+    blurb:
+      "Zero dependencies and Python 3.11+. Annotated dataclasses turn a single batched call into typed config.",
+    note: "Published on PyPI as v0.1.0 (alpha). Install with pip install yily; read-only and stdlib only.",
+    code: pythonCode,
+    link: "https://pypi.org/project/yily/",
+    linkLabel: "View the Python SDK on PyPI",
   },
   {
     id: "rust",
@@ -118,6 +173,7 @@ const sdks = [
     state: "Coming soon",
     stateClass: "soon",
     blurb: "A derive-first API with async loading and explicit errors. No hidden runtime.",
+    note: soonNote,
     code: needContributor("Rust", "//"),
     link: sdkRepo("rust"),
     linkLabel: "Follow development",
@@ -130,20 +186,9 @@ const sdks = [
     state: "Coming soon",
     stateClass: "soon",
     blurb: "A small builder and annotated records. Works with the JVM you already run.",
+    note: soonNote,
     code: needContributor("Java", "//"),
     link: sdkRepo("java"),
-    linkLabel: "Follow development",
-  },
-  {
-    id: "python",
-    name: "Python",
-    file: "main.py",
-    shikiLang: "python",
-    state: "Coming soon",
-    stateClass: "soon",
-    blurb: "Explicit type mapping and a deliberately small surface area. Pythonic by default.",
-    code: needContributor("Python", "#"),
-    link: sdkRepo("py"),
     linkLabel: "Follow development",
   },
   {
@@ -154,6 +199,7 @@ const sdks = [
     state: "Coming soon",
     stateClass: "soon",
     blurb: "A typed client for .NET with async loading and minimal ceremony. No hidden runtime.",
+    note: soonNote,
     code: needContributor("C#", "//"),
     link: sdkRepo("csharp"),
     linkLabel: "Follow development",
@@ -171,8 +217,8 @@ const sdks = [
         <span class="serif gradient-text">Every stack.</span>
       </h2>
       <p class="section-lede">
-        The REST API is live today. Thin, read-only SDKs are next: JavaScript and TypeScript first,
-        then Go, Rust, Java and Python. Same single request, native types everywhere.
+        The REST API is live today, and official SDKs are published for JavaScript, TypeScript, Go
+        and Python. Rust, Java and C# are next. Same single request, native types everywhere.
       </p>
     </div>
 
@@ -213,7 +259,7 @@ const sdks = [
           >
             <div class="sdk-meta">
               <span class:list={["sdk-state", sdk.stateClass]}>
-                <Icon name={sdk.stateClass === "preview" ? "code" : "clock"} size={12} />
+                <Icon name={stateIcon(sdk.stateClass)} size={12} />
                 {sdk.state}
               </span>
               <p>{sdk.blurb}</p>
@@ -232,7 +278,7 @@ const sdks = [
                   {sdk.file}
                 </span>
                 <span class="code-lang">{sdk.name}</span>
-                {sdk.stateClass === "preview" && (
+                {sdk.stateClass !== "soon" && (
                   <button
                     class="copy-btn"
                     type="button"
@@ -251,11 +297,7 @@ const sdks = [
             </div>
 
             <div class="sdk-foot">
-              <span class="sdk-foot-note">
-                {sdk.stateClass === "preview"
-                  ? "The API is taking shape in the open. Details may change before release."
-                  : "Not released yet. Watch the repo to catch the first cut."}
-              </span>
+              <span class="sdk-foot-note">{sdk.note}</span>
               <a href={sdk.link} target="_blank" rel="noreferrer">
                 {sdk.linkLabel}
                 <Icon name="arrow-up-right" size={13} />
@@ -297,7 +339,7 @@ const sdks = [
     </div>
 
     <p class="sdk-today" data-reveal>
-      Need it before the SDKs land? The batched read endpoint is available now, so you can{" "}
+      Prefer plain HTTP? The batched read endpoint is available now, so you can{" "}
       <a href={repo} target="_blank" rel="noreferrer">
         use the REST API today <Icon name="arrow-up-right" size={12} />
       </a>
@@ -388,9 +430,9 @@ const sdks = [
     background: #4f495c;
   }
 
-  .tab-dot.preview {
-    background: var(--brand-bright);
-    box-shadow: 0 0 7px rgba(167, 139, 250, 0.7);
+  .tab-dot.available {
+    background: var(--success);
+    box-shadow: 0 0 7px rgba(94, 234, 212, 0.7);
   }
 
   .sdk-panel {
@@ -434,10 +476,10 @@ const sdks = [
     white-space: nowrap;
   }
 
-  .sdk-state.preview {
-    border: 1px solid rgba(167, 139, 250, 0.25);
-    background: rgba(139, 92, 246, 0.09);
-    color: #d8b4fe;
+  .sdk-state.available {
+    border: 1px solid rgba(94, 234, 212, 0.28);
+    background: rgba(94, 234, 212, 0.08);
+    color: #99f6e4;
   }
 
   .sdk-state.soon {
@@ -494,7 +536,7 @@ const sdks = [
 
   .code-body {
     overflow-x: auto;
-    max-height: 500px;
+    max-height: 720px;
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: #2a2434 transparent;
