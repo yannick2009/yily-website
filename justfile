@@ -1,5 +1,5 @@
 alias s := start
-alias f := fmt
+alias f := format
 alias l := lint
 alias c := check
 
@@ -10,13 +10,13 @@ default:
 start:
     npm run dev
 
-# format the codebase
-fmt:
+# format the code
+format:
     npm run format:check
 
-# lint the codebase
+# lint the code
 lint:
     npm run lint:fix
 
 # run all checks
-check: fmt lint
+check: format lint
