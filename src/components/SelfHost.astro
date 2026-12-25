@@ -3,6 +3,8 @@ import Icon from "./Icon.astro";
 import { VERSION, VERSION_TAG } from "../config";
 
 const readme = "https://github.com/yannick2009/yily/blob/main/README.md";
+const railway =
+  "https://railway.com/deploy/yily?referralCode=ZIo9Yt&utm_medium=integration&utm_source=template&utm_campaign=generic";
 
 const paths = [
   {
@@ -57,6 +59,29 @@ const paths = [
             </span>
           </a>
         ))}
+      </div>
+
+      <div class="railway">
+        <span class="railway-label">
+          <span class="railway-line" aria-hidden="true"></span>
+          or deploy in one click
+        </span>
+        <a
+          class="railway-btn"
+          href={railway}
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Deploy Yily on Railway"
+        >
+          <img
+            src="/railway-button.svg"
+            alt="Deploy on Railway"
+            width="183"
+            height="40"
+            loading="lazy"
+            decoding="async"
+          />
+        </a>
       </div>
 
       <div class="key-warning">
@@ -378,6 +403,44 @@ const paths = [
   .path:hover .path-arrow {
     color: var(--brand-bright);
     transform: translate(1px, -1px);
+  }
+
+  .railway {
+    max-width: 470px;
+    margin-top: 1.15rem;
+  }
+
+  .railway-label {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.65rem;
+    color: #57515f;
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .railway-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.08));
+  }
+
+  .railway-btn {
+    display: inline-flex;
+    border-radius: 9px;
+    transition: transform 0.25s var(--ease-out);
+  }
+
+  .railway-btn img {
+    display: block;
+    width: 183px;
+    height: 40px;
+  }
+
+  .railway-btn:hover {
+    transform: translateY(-1px);
   }
 
   .key-warning {
@@ -717,6 +780,7 @@ const paths = [
     }
 
     .paths,
+    .railway,
     .key-warning {
       max-width: none;
     }
